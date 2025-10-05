@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Julnedräkning 🎄</title>
+  <style>
+    html, body {height:100%; margin:0; font-family:'Segoe UI', sans-serif; color:#fff; overflow:hidden;}
+    body {display:flex; align-items:center; justify-content:center; background:#071024;}
+
+    .scene {
+      width:100%; max-width:1200px; height:650px; position:relative; overflow:hidden;
+      border-radius:18px;
+      box-shadow:0 12px 40px rgba(2,6,23,0.7);
+      background: url('https://cdn.pixabay.com/photo/2017/12/17/15/39/snow-3023457_1280.jpg') no-repeat center center/cover;
+    }
+
+    /* Snow realistic */
+    .snow i {
+      position:absolute; top:-10%; width:4px; height:4px; background:rgba(255,255,255,0.8); border-radius:50%;
+      opacity:0.8; animation:fall linear infinite;
+    }
+    @keyframes fall {
+      0% {transform:translateY(-10vh) rotate(0deg); opacity:0.1;}
+      50% {opacity:0.7;}
+      100% {transform:translateY(120vh) rotate(360deg); opacity:0;}
+    }
+
+    .card {
+      position:absolute; left:50%; top:12%; transform:translateX(-50%);
+      width:70%; padding:24px; border-radius:20px;
+      background:rgba(0,0,0,0.3); backdrop-filter: blur(8px); text-align:center;
+    }
+    .card h1{margin:0;font-size:38px;letter-spacing:1px;}
+    .countdown{display:flex; justify-content:center; gap:16px; margin-top:18px;}
+    .countdown .unit{background:rgba(0,0,0,0.3); padding:12px 16px; border-radius:12px; min-width:90px;}
+    .countdown .num{font-size:30px; font-weight:700;}
+    .countdown .label{font-size:13px; opacity:0.85;}
+
+    .controls{position:absolute; right:20px; top:20px; display:flex; gap:12px;}
+    .btn{background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); padding:10px 14px; border-radius:12px; color:#fff; cursor:pointer;}
+    .btn:hover{transform:translateY(-2px)}
+
+    .footer{position:absolute; left:20px; bottom:20px; font-size:13px; opacity:0.85;}
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <div class="snow" aria-hidden="true"></div>
+
+    <div class="card">
+      <h1>Julnedräkning — God Jul! 🎄</h1>
+      <div class="when">Tills julafton (24 december) — live nedräkning</div>
+      <div class="countdown" aria-live="polite">
+        <div class="unit"><div class="num" id="days">0</div><div class="label">dagar</div></div>
+        <div class="unit"><div class="num" id="hours">0</div><div class="label">timmar</div></div>
+        <div class="unit"><div class="num" id="minutes">0</div><div class="label">minuter</div></div>
+        <div class="unit"><div class="num" id="seconds">0</div><div class="label">sekunder</div></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="musicBtn" aria-pressed="false">▶ Spela musik</button>
+      <button class="btn" id="themeBtn">🎨 Byt tema</button>
+    </div>
+
+    <div class="footer">Designad för dig — spara som <code>julnedrakning.html</code></div>
+  </div>
+
+  <audio id="bgm" loop>
+    <source src="https://cdn.pixabay.com/download/audio/2021/12/04/audio_6b8d1b1f5f.mp3?filename=sleigh-bells-12964.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const target = new Date((new Date().getFullYear()) + (new Date() > new Date(new Date().getFullYear(),11,24)?1:0), 11, 24);
+    function updateCountdown(){
+      const now=new Date();
+      let diff=Math.max(0,target-now);
+      const days=Math.floor(diff/(1000*60*60*24));
+      diff-=days*(1000*60*60*24);
+      const hours=Math.floor(diff/(1000*60*60));
+      diff-=hours*(1000*60*60);
+      const minutes=Math.floor(diff/(1000*60));
+      diff-=minutes*(1000*60);
+      const seconds=Math.floor(diff/1000);
+      document.getElementById('days').textContent=String(days).padStart(2,'0');
+      document.getElementById('hours').textContent=String(hours).padStart(2,'0');
+      document.getElementById('minutes').textContent=String(minutes).padStart(2,'0');
+      document.getElementById('seconds').textContent=String(seconds).padStart(2,'0');
+    }
+    updateCountdown(); setInterval(updateCountdown,1000);
+
+    // Snow creation
+    (function(){
+      const wrap=document.querySelector('.snow');
+      for(let i=0;i<200;i++){
+        const el=document.createElement('i');
+        el.style.left=Math.random()*100+'%';
+        el.style.width=(2+Math.random()*6)+'px';
+        el.style.height=el.style.width;
+        el.style.animationDuration=(6+Math.random()*12)+'s';
+        el.style.animationDelay=(Math.random()*-20)+'s';
+        wrap.appendChild(el);
+      }
+    })();
+
+    // Music control
+    const bgm=document.getElementById('bgm');
+    const musicBtn=document.getElementById('musicBtn');
+    let playing=false;
+    musicBtn.addEventListener('click',async()=>{
+      try{
+        if(!playing){await bgm.play(); musicBtn.textContent='⏸️ Pausa musik'; playing=true;}
+        else{bgm.pause(); musicBtn.textContent='▶ Spela musik'; playing=false;}
+      }catch(e){alert('Autoplay blockerat, klicka igen.');}
+    });
+  </script>
+</body>
+</html>
